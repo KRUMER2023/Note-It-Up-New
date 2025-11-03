@@ -1,5 +1,4 @@
 from . import doc_manager
-import saveNames
 
 # --- helper to clean and split text into paragraphs ---
 def _prepare_text(text: str):
@@ -69,7 +68,7 @@ STYLE_FUNCTIONS = {
     "bullet": add_bullet,
 }
 
-def apply_operation(text: str, style: str):
+def apply_operation(app_data , text, style):
     """
     Open the current doc (from saveNames if not opened), apply style, save doc.
     """
@@ -77,11 +76,12 @@ def apply_operation(text: str, style: str):
         raise ValueError("Empty text provided to apply_operation.")
 
     # open the document
-    doc = doc_manager.open_docx()   # may raise FileNotFoundError
+    doc = doc_manager.open_docx(app_data)   # may raise FileNotFoundError
 
     # get the function and call it
     func = STYLE_FUNCTIONS.get(style, add_normal)
     func(doc, text)
 
     # save changes
-    doc_manager.save_docx()
+    full_path = app_data.get_folder_path() +"/" + app_data.get_file_name()
+    doc.save(full_path)

@@ -4,7 +4,6 @@ import os
 import sys
 import tkinter as tk
 from tkinter import filedialog, messagebox
-import saveNames
 
 
 def browse_folder(folder_var):
@@ -19,7 +18,7 @@ def browse_file(file_var):
         file_var.set(file_path)
 
 
-def proceed(choice_var, folder_var, file_name_var, existing_file_var, root):
+def proceed(app_data, choice_var, folder_var, file_name_var, existing_file_var, root):
     from doc_task import doc_manager  # import inside to avoid circular import issues
 
     choice = choice_var.get()
@@ -40,7 +39,7 @@ def proceed(choice_var, folder_var, file_name_var, existing_file_var, root):
             messagebox.showwarning("Missing File Name", "Please enter a file name.")
             return
 
-        full_path = os.path.join(folder, file_name + ".docx")
+        full_path = folder + "/" + file_name + ".docx"
 
         # Check if file already exists
         if os.path.exists(full_path):
@@ -57,8 +56,11 @@ def proceed(choice_var, folder_var, file_name_var, existing_file_var, root):
             messagebox.showerror("Error", f"Failed to create file:\n{e}")
             return
 
-        saveNames.set_folder(folder)
-        saveNames.set_dname(full_path)
+
+        # Appdata obeject , setter methods used to set file/folder loc 
+        app_data.set_folder_path(os.path.dirname(full_path))
+        # app_data.set_file_name(file_name + ".docx")
+        app_data.set_file_name(os.path.basename(full_path))
 
         messagebox.showinfo("Success", f"New file created:\n{full_path}")
         root.destroy()
@@ -69,15 +71,16 @@ def proceed(choice_var, folder_var, file_name_var, existing_file_var, root):
             messagebox.showwarning("Invalid File", "Please select a valid DOCX file.")
             return
 
-        saveNames.set_folder(os.path.dirname(file_path))
-        saveNames.set_dname(file_path)
+        # Appdata obeject , setter methods used to set file/folder loc 
+        app_data.set_folder_path(os.path.dirname(file_path))
+        app_data.set_file_name(os.path.basename(file_path))
 
         messagebox.showinfo("Success", f"Existing file selected:\n{file_path}")
         root.destroy()
 
 
 
-def start_folder_selection():
+def start_folder_selection(app_data):
     root = tk.Tk()
     root.title("NoteItUp - Select File")
     root.geometry("600x250")
@@ -125,7 +128,7 @@ def start_folder_selection():
         text="Proceed",
         bg="black",
         fg="white",
-        command=lambda: proceed(choice_var, folder_var, file_name_var, existing_file_var, root),
+        command=lambda: proceed(app_data, choice_var, folder_var, file_name_var, existing_file_var, root),
     )
     proceed_btn.grid(row=4, column=1, pady=20)
 
